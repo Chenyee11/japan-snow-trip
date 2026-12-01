@@ -141,7 +141,7 @@ footer{max-width:960px;margin:0 auto;padding:10px 20px 40px;color:var(--mute);fo
     <div class="card"><b>已預約・尚未付款（預計分攤）</b>
       <div class="scroll"><table class="tbl" id="pendTbl"></table></div></div>
   </div>
-  <div class="warn">湯澤尾款、教練費、東京雙人房尚未付款；1/5–1/6 單人房是你自己住的個人費用，不分攤，請勿當成已代墊。飛的雪具租借 NT$4,653 由飛全額負擔。石打丸山雪票含手續費 NT$87，已四人平分（每人 NT$21.75）。</div>
+  <div class="warn">湯澤尾款、教練費、東京雙人房尚未付款；1/5–1/6 單人房是你自己住的個人費用，不分攤，請勿當成已代墊。飛的雪具租借 NT$4,653 由飛全額負擔。石打丸山雪票含手續費 NT$87，已四人平分（每人約 NT$22）。12/31 新幹線 NT$2,710 由你先付，你與飛對半分（飛 NT$1,355，不含手續費）。</div>
 </section>
 
 <section id="info">
@@ -265,7 +265,7 @@ const TK=[
  ['12/31','大宮 → 越後湯澤 上越新幹線（單獨購票）','NT$2,710（與同行友人一起買，不含手續費）','got','https://www.eki-net.com/','12/1 已購，搭 TOKI 87（大宮 16:21→湯澤 17:15）；四人同班，需綁 ICOCA；不在 Wide Pass 效期內'],
  ['1/1','岩原 早鳥一日票（含夜滑至 20:00）','約 ¥3,900／人','got','','廖董已先墊付，個人之後付給廖董；往返交通待教練確認'],
  ['1/3','GALA 湯澤 早鳥票','約 ¥4,800／人','got','','廖董已先墊付，個人之後付給廖董；價格以實際購買為準'],
- ['1/2','石打丸山 四人全天＋夜滑早鳥券','NT$5,953／4 人（含手續費 NT$87）','paid','https://tw.wamazing.com/snow/items/15692','已購，不得重複買；每人 NT$1,488.25'],
+ ['1/2','石打丸山 四人全天＋夜滑早鳥券','NT$5,953／4 人（含手續費 NT$87）','paid','https://tw.wamazing.com/snow/items/15692','已購，不得重複買；每人約 NT$1,488'],
  ['1/2','石打丸山夜滑後回湯澤住宿','待確認','no','https://lin.ee/Xwv8XMZ','確認接送、時間、集合位置與加班費；另見<a href="https://ishiuchi.or.jp/winter/access/" target="_blank" rel="noopener">石打丸山交通</a>'],
  ['1/3','GALA／越後湯澤 → 大宮 新幹線（Wide Pass 指定席）','含於 Pass','no','https://www.eki-net.com/','12/3 台灣時間 00:00 起可先買 Pass 再預約；跨年返程高峰要提早訂'],
  ['1/5','輕井澤：大宮↔輕井澤指定席（Wide Pass）＋雪票','Pass 另購＋雪票另購','exp','https://www.princehotels.co.jp/ski/karuizawa/winter/lift/','預計成行，不是已訂；12/5 台灣時間 09:00 預約；雪票不含於 Pass'],
@@ -385,14 +385,14 @@ function renderDays(){
 function renderTickets(){
  $('#ticketTbl').innerHTML='<tr><th>日期</th><th>方案</th><th>費用</th><th>狀態</th><th>備註</th></tr>'+TK.map(r=>`<tr><td>${r[0]}</td><td>${r[4]?`<a href="${r[4]}" target="_blank" rel="noopener">${r[1]}</a>`:r[1]}</td><td class="num">${r[2]}</td><td>${badge(r[3])}</td><td style="font-size:13px;color:var(--mute)">${r[5]}</td></tr>`).join('');
 }
-const RC=[['廖董',2850,1488.25,0],['廖董女友',2850,1488.25,0],['飛',2850,1488.25,4653]];
-const f=n=>'NT$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+const RC=[['廖董',2850,1488,0,0],['廖董女友',2850,1488,0,0],['飛',2850,1488,4653,1355]];
+const f=n=>'NT$'+n.toLocaleString('en-US',{maximumFractionDigits:0});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function renderSplit(){
  const paid=store.get('jst_paid',{});
- let tot=0,h='<tr><th>人員</th><th class="num">湯澤訂金</th><th class="num">石打雪票</th><th class="num">雪具</th><th class="num">待收</th><th>已還款</th></tr>';
- RC.forEach((r,i)=>{const s=r[1]+r[2]+r[3];tot+=s;h+=`<tr><td>${r[0]}</td><td class="num">${f(r[1])}</td><td class="num">${f(r[2])}</td><td class="num">${r[3]?f(r[3]):'–'}</td><td class="num"><b>${f(s)}</b></td><td><input type="checkbox" data-p="${i}" ${paid[i]?'checked':''}></td></tr>`});
- h+=`<tr><td colspan="4"><b>合計</b></td><td class="num"><b>${f(tot)}</b></td><td></td></tr>`;
+ let tot=0,h='<tr><th>人員</th><th class="num">湯澤訂金</th><th class="num">石打雪票</th><th class="num">雪具</th><th class="num">新幹線</th><th class="num">待收</th><th>已還款</th></tr>';
+ RC.forEach((r,i)=>{const s=r[1]+r[2]+r[3]+r[4];tot+=s;h+=`<tr><td>${r[0]}</td><td class="num">${f(r[1])}</td><td class="num">${f(r[2])}</td><td class="num">${r[3]?f(r[3]):'–'}</td><td class="num">${r[4]?f(r[4]):'–'}</td><td class="num"><b>${f(s)}</b></td><td><input type="checkbox" data-p="${i}" ${paid[i]?'checked':''}></td></tr>`});
+ h+=`<tr><td colspan="5"><b>合計</b></td><td class="num"><b>${f(tot)}</b></td><td></td></tr>`;
  $('#recvTbl').innerHTML=h;
  $('#recvTbl').querySelectorAll('input').forEach(c=>c.onchange=()=>{const p=store.get('jst_paid',{});p[c.dataset.p]=c.checked;store.set('jst_paid',p)});
  $('#pendTbl').innerHTML=`<tr><th>項目</th><th class="num">總額</th><th>分攤</th><th>狀態</th></tr>
