@@ -141,7 +141,7 @@ footer{max-width:960px;margin:0 auto;padding:10px 20px 40px;color:var(--mute);fo
     <div class="card"><b>已預約・尚未付款（預計分攤）</b>
       <div class="scroll"><table class="tbl" id="pendTbl"></table></div></div>
   </div>
-  <div class="warn">湯澤尾款、教練費、東京雙人房尚未付款；1/5–1/6 單人房是你自己住的個人費用，不分攤，請勿當成已代墊。飛的雪具租借 NT$4,653 由飛全額負擔。石打丸山刷卡手續費帳單出來後再補入。</div>
+  <div class="warn">湯澤尾款、教練費、東京雙人房尚未付款；1/5–1/6 單人房是你自己住的個人費用，不分攤，請勿當成已代墊。飛的雪具租借 NT$4,653 由飛全額負擔。石打丸山雪票含手續費 NT$87，已四人平分（每人 NT$21.75）。</div>
 </section>
 
 <section id="info">
@@ -265,7 +265,7 @@ const TK=[
  ['12/31','大宮 → 越後湯澤 上越新幹線（單獨購票）','NT$2,710（與同行友人一起買，不含手續費）','got','https://www.eki-net.com/','12/1 已購，搭 TOKI 87（大宮 16:21→湯澤 17:15）；四人同班，需綁 ICOCA；不在 Wide Pass 效期內'],
  ['1/1','岩原 早鳥一日票（含夜滑至 20:00）','約 ¥3,900／人','got','','廖董已先墊付，個人之後付給廖董；往返交通待教練確認'],
  ['1/3','GALA 湯澤 早鳥票','約 ¥4,800／人','got','','廖董已先墊付，個人之後付給廖董；價格以實際購買為準'],
- ['1/2','石打丸山 四人全天＋夜滑早鳥券','NT$5,866／4 人','paid','https://tw.wamazing.com/snow/items/15692','已購，不得重複買；手續費未列入'],
+ ['1/2','石打丸山 四人全天＋夜滑早鳥券','NT$5,953／4 人（含手續費 NT$87）','paid','https://tw.wamazing.com/snow/items/15692','已購，不得重複買；每人 NT$1,488.25'],
  ['1/2','石打丸山夜滑後回湯澤住宿','待確認','no','https://lin.ee/Xwv8XMZ','確認接送、時間、集合位置與加班費；另見<a href="https://ishiuchi.or.jp/winter/access/" target="_blank" rel="noopener">石打丸山交通</a>'],
  ['1/3','GALA／越後湯澤 → 大宮 新幹線（Wide Pass 指定席）','含於 Pass','no','https://www.eki-net.com/','12/3 台灣時間 00:00 起可先買 Pass 再預約；跨年返程高峰要提早訂'],
  ['1/5','輕井澤：大宮↔輕井澤指定席（Wide Pass）＋雪票','Pass 另購＋雪票另購','exp','https://www.princehotels.co.jp/ski/karuizawa/winter/lift/','預計成行，不是已訂；12/5 台灣時間 09:00 預約；雪票不含於 Pass'],
@@ -281,7 +281,7 @@ const CK=[
   ['d3','1/1 UNI SNOW 四人課預約成功（僅預約，尚未付款）',1],
   ['d4','湯澤住宿已付 50% 訂金 NT$11,400（尾款未付）',1],
   ['d5','飛的雪具租借已代付 NT$4,653（待向飛收款）',1],
-  ['d6','1/2 石打丸山四人全天＋夜滑雪票 NT$5,866 已購買',1],
+  ['d6','1/2 石打丸山四人全天＋夜滑雪票 NT$5,953（含手續費 NT$87）已購買',1],
   ['d7','自有雪板、固定器、雪靴、雪衣褲、內層與雪鏡已備齊',1],
   ['d8','1/1 岩原、1/3 GALA 雪票已由廖董先墊付（我們之後付給廖董）',1],
   ['d9','星宇 12/22、1/6 雪板托運申報已完成',1],
@@ -307,7 +307,6 @@ const CK=[
   ['p1','1/1 UNI SNOW 台幣匯款：確認匯率、金額、收款方式與期限'],
   ['p2','湯澤住宿尾款 NT$11,400：以台幣轉帳給住宿方（確認帳號、期限與付款時間，留轉帳紀錄）'],
   ['p3','北海道與東京住宿：確認台幣刷卡時間、總額與境外手續費（東京三筆已確認、免費取消）'],
-  ['p4','石打丸山刷卡手續費：帳單確認後補入分帳'],
   ['p5','四人分帳結算：記錄實際還款日期與金額'],
   ['p6','付款給廖董：1/1 岩原、1/3 GALA 雪票（約 ¥3,900＋¥4,800，以實際購買價為準）']]],
  ['裝備／出發前行政',[
@@ -386,8 +385,8 @@ function renderDays(){
 function renderTickets(){
  $('#ticketTbl').innerHTML='<tr><th>日期</th><th>方案</th><th>費用</th><th>狀態</th><th>備註</th></tr>'+TK.map(r=>`<tr><td>${r[0]}</td><td>${r[4]?`<a href="${r[4]}" target="_blank" rel="noopener">${r[1]}</a>`:r[1]}</td><td class="num">${r[2]}</td><td>${badge(r[3])}</td><td style="font-size:13px;color:var(--mute)">${r[5]}</td></tr>`).join('');
 }
-const RC=[['廖董',2850,1466.5,0],['廖董女友',2850,1466.5,0],['飛',2850,1466.5,4653]];
-const f=n=>'NT$'+n.toLocaleString('en-US',{maximumFractionDigits:1});
+const RC=[['廖董',2850,1488.25,0],['廖董女友',2850,1488.25,0],['飛',2850,1488.25,4653]];
+const f=n=>'NT$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function renderSplit(){
  const paid=store.get('jst_paid',{});
