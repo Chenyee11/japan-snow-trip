@@ -1,0 +1,65 @@
+name: 同步行前清單勾選
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: ck-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Only the repository owner's own reports change the site.
+    if: startsWith(github.event.issue.title, '同步行前清單勾選') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mark ticked items as done
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: python3 .github/scripts/ck_sync.py
+
+      - name: Commit and push
+        id: push
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "同步行前清單勾選 (#$ISSUE)" -- index.html
+            git push
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Request a Pages build
+        if: steps.push.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Close the report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          JOB: ${{ job.status }}
+        run: |
+          ids="$(cat ck_sync_result.txt 2>/dev/null || true)"
+          if [ "$JOB" != "success" ]; then
+            msg="同步失敗，網站沒有改動，請看 Actions 的紀錄。"
+          elif [ -n "$ids" ]; then
+            msg="已標為完成：$ids。網站幾分鐘後更新。"
+          else
+            msg="沒有新的項目要標成完成，網站沒有改動。"
+          fi
+          gh issue close "$ISSUE" --repo "${{ github.repository }}" --comment "$msg"

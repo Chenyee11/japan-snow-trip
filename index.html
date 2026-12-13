@@ -192,11 +192,11 @@ footer{max-width:960px;margin:0 auto;padding:10px 20px 40px;color:var(--mute);fo
 
 <section id="prep">
   <h2>行前準備</h2>
-  <p class="sub">勾選狀態只保存在這台裝置的瀏覽器，四人不會自動同步。</p>
+  <p class="sub">勾選狀態先存在這台裝置的瀏覽器。勾好後按「同步到 GitHub」並送出回報，幾分鐘後所有人的網頁都會顯示已完成（只接受網站擁有者的回報）。</p>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <b id="progTxt">完成度</b>
-      <span><button class="btn" id="exp">匯出備份</button> <button class="btn" id="imp">匯入備份</button> <button class="btn" id="rst">重設</button></span>
+      <span><button class="btn" id="ghSync">同步到 GitHub</button> <button class="btn" id="exp">匯出備份</button> <button class="btn" id="imp">匯入備份</button> <button class="btn" id="rst">重設</button></span>
     </div>
     <div class="progress"><i id="bar"></i></div>
     <div id="ckWrap"></div>
@@ -430,6 +430,11 @@ function renderCk(){
  $('#bar').style.width=pct+'%';$('#progTxt').textContent=`完成度 ${done} / ${all}（${pct}%）`;
  $('#ckWrap').querySelectorAll('input:not([disabled])').forEach(c=>c.onchange=()=>{const s=store.get('jst_ck',{});s[c.dataset.id]=c.checked;store.set('jst_ck',s);renderCk()});
 }
+$('#ghSync').onclick=()=>{const st=store.get('jst_ck',{});const ids=[];let fresh=0;
+ CK.forEach(g=>g[1].forEach(it=>{if(it[2]||st[it[0]]){ids.push(it[0]);if(!it[2])fresh++}}));
+ if(!fresh){alert('沒有新的勾選需要同步');return}
+ const body='直接按 Submit／建立即可，GitHub 會自動把這些項目標成已完成，幾分鐘後網站更新。\n\n<!-- ck-sync -->\ndone: '+ids.join(',');
+ window.open('https://github.com/chenyee11/japan-snow-trip/issues/new?title='+encodeURIComponent('同步行前清單勾選')+'&body='+encodeURIComponent(body),'_blank','noopener')};
 $('#exp').onclick=()=>{const d=JSON.stringify({ck:store.get('jst_ck',{}),paid:store.get('jst_paid',{})});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download='japan-snow-trip-backup.json';a.click()};
 $('#imp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);store.set('jst_ck',o.ck||{});store.set('jst_paid',o.paid||{});renderCk();renderSplit()}catch(e){alert('備份檔格式不正確')}};r.readAsText(i.files[0])};i.click()};
